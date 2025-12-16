@@ -1,0 +1,83 @@
+-- Q1: Increase the salary of all employees in the IT department by 10%
+UPDATE employees
+SET salary = salary * 1.10
+WHERE department_id = (SELECT dept_id FROM departments WHERE dept_name = 'IT');
+-- Q2: Update the price of the product “Monitor” by adding ₹2000
+UPDATE products
+SET price = price + 2000
+WHERE product_name = 'Monitor';
+-- Q3: Delete all orders made before 2025-01-05
+DELETE FROM orders
+WHERE order_date < '2025-01-05';
+-- Q4: Delete an employee named “Paul” and all his related orders
+DELETE FROM orders 
+WHERE emp_id = (SELECT emp_id FROM employees WHERE emp_name = 'Paul');
+DELETE FROM employees 
+WHERE emp_name = 'Paul';
+-- Q5: TRUNCATE the payments table and check number of rows afterwards
+TRUNCATE TABLE payments;
+SELECT COUNT(*) FROM payments;
+-- Q6: DROP the products table and try selecting from it
+DROP TABLE products;
+ 
+-- SELECT * FROM products; -- This will give an error because the table no longer exists
+ 
+-- Q7: Total number of products ordered across all orders
+ 
+SELECT SUM(quantity) AS total_products_ordered
+FROM orders;
+-- Q8: Maximum, minimum, and average salary of all employees
+SELECT MAX(salary) AS max_salary,
+       MIN(salary) AS min_salary,
+       AVG(salary) AS avg_salary
+FROM employees;
+-- Q9: Total quantity ordered per product
+SELECT p.product_name, SUM(o.quantity) AS total_quantity
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+GROUP BY p.product_name;
+-- Q10: Total salary paid per department
+SELECT d.dept_name, SUM(e.salary) AS total_salary
+FROM employees e
+JOIN departments d ON e.department_id = d.dept_id
+GROUP BY d.dept_name;
+-- Q11: Departments where the average employee salary > ₹55,000
+SELECT d.dept_name, AVG(e.salary) AS avg_salary
+FROM employees e
+JOIN departments d ON e.department_id = d.dept_id
+GROUP BY d.dept_name
+HAVING AVG(e.salary) > 55000;
+-- Q12: Products whose total ordered quantity > 3
+SELECT p.product_name, SUM(o.quantity) AS total_quantity
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+GROUP BY p.product_name
+HAVING SUM(o.quantity) > 3;
+-- Q13: Employee name, product name, and quantity for every order (INNER JOIN)
+SELECT e.emp_name, p.product_name, o.quantity
+FROM orders o
+JOIN employees e ON o.emp_id = e.emp_id
+JOIN products p ON o.product_id = p.product_id;
+-- Q14: Employee name and department name for all employees (INNER JOIN)
+SELECT e.emp_name, d.dept_name
+FROM employees e
+JOIN departments d ON e.department_id = d.dept_id;
+-- Q15: All employees and their orders (LEFT JOIN)
+SELECT e.emp_name, o.order_id, o.product_id, o.quantity
+FROM employees e
+LEFT JOIN orders o ON e.emp_id = o.emp_id;
+-- Q16: All products and how many times they were ordered (LEFT JOIN)
+SELECT p.product_name, COUNT(o.order_id) AS times_ordered
+FROM products p
+LEFT JOIN orders o ON p.product_id = o.product_id
+GROUP BY p.product_name;
+-- Q17: Employees whose salary is above average
+ 
+SELECT emp_name, salary
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+-- Q18: Products whose price is greater than average product price
+SELECT product_name, price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products);
+ 
